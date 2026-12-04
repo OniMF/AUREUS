@@ -1,0 +1,40 @@
+
+name: AUREUS iOS Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Check development environment
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Build CameraAccess
+        run: |
+          xcodebuild \
+            -project samples/CameraAccess/CameraAccess.xcodeproj \
+            -scheme CameraAccess \
+            -configuration Debug \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Upload application
+        uses: actions/upload-artifact@v4
+        with:
+          name: AUREUS-iOS
+          path: build/Build/Products/Debug-iphoneos/*.app
